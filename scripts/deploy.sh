@@ -26,7 +26,11 @@ REMOTE="devops"
 REMOTE_DIR="/var/www/devops-site/"
 SITE_URL="https://devops.local/"
 CA_CERT="${HOME}/devops.crt"
+SERVER_IP="$(ssh -G "$REMOTE" 2>/dev/null | awk '$1 == "hostname" {print $2}')" ||
+    fail "Не удалось получить адрес из SSH-конфига"
 
+[[ -n "$SERVER_IP" ]] ||
+    fail "Адрес сервера не указан"
 [[ -f "$ROOT/site/index.html" ]] ||
     fail "Отсутствует site/index.html. Доставка отменена"
 
@@ -70,6 +74,7 @@ fi
 
 if ! curl --fail --silent --show-error \
     --connect-timeout 5 --max-time 15 \
+    --resolve "devops.local:443:${SERVER_IP}" \
     --cacert "$CA_CERT" \
     --output /dev/null "$SITE_URL"; then
     fail "Файлы переданы, но проверка HTTPS не пройдена"
