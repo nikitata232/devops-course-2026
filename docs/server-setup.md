@@ -179,3 +179,31 @@ docker compose logs
 docker compose down
 ```
 
+
+## 10. Ansible
+
+Проект находится в каталоге `ansible/`. Управляющий узел — Mac с Ansible, управляемый — kr3-devops-vm на Ubuntu 24.04 ARM64 (192.168.64.4). Подключение по SSH через ключ ~/.ssh/devops_vm. Перед запуском следует сверить открытый ключ сервера.
+
+* inventory/bootstrap.ini — пользователь student с интерактивным sudo.
+* inventory/prod.ini — пользователь devops с ключом и беспарольным sudo на учебной VM.
+* base проверяет узел, устанавливает пакеты и Docker. ssh создаёт пользователя, настраивает ключи и UFW.
+* nginx направляет HTTP с порта 80 на 127.0.0.1:5000. app загружает образ и проверяет /health.
+* Исходный образ ПР № 11 — ghcr.io/nikitata232/devops-ci-app:461a121b763e5becef64aa7ea6aabe790c529fd1. Порт приложения в контейнере — 5000.
+
+Первичная установка на подготовленной учебной VM и повторная проверка
+
+```bash
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventory/bootstrap.ini site.yml -K --skip-tags application
+ansible-playbook site.yml
+ansible-playbook site.yml
+ansible-playbook verify.yml
+curl --fail http://192.168.64.4/health
+```
+
+После КР № 3 на этом стенде развёрнут другой коммит. Для сохранения версии при повторном применении вместо обычного вызова site.yml используйте
+
+```bash
+ansible-playbook site.yml -e app_tag=acb0c560b7d48122d0f4915e242604c8728eed9d
+```
