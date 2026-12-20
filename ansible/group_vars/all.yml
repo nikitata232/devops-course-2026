@@ -1,0 +1,6 @@
+---
+app_image: ghcr.io/nikitata232/devops-ci-app
+app_tag: "461a121b763e5becef64aa7ea6aabe790c529fd1"
+app_container_name: devops-ci-app
+app_host_port: 5000
+app_internal_port: 5000
